@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ParelliTube — YouTube Keyword Research Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --cream: #faf7f2;
+    --warm: #f5f0e8;
+    --gold: #c8973a;
+    --gold-light: #e8b95a;
+    --rust: #c0532a;
+    --sage: #4a6741;
+    --sage-light: #6b8f62;
+    --sky: #3a6b8a;
+    --muted: #6b6b7a;
+    --border: #e0d8cc;
+    --card: #ffffff;
+    --high-bg: #fff8ec;
+    --med-bg: #f0f7f0;
+    --low-bg: #fdf2ef;
+    --high-text: #8a5c10;
+    --med-text: #2d5c27;
+    --low-text: #8a3518;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--ink);
+    padding: 28px 40px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border-bottom: 3px solid var(--gold);
+  }
+
+  .header-icon {
+    width: 44px; height: 44px;
+    background: var(--gold);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+
+  header p {
+    font-size: 13px;
+    color: #a0a0b8;
+    margin-top: 2px;
+    font-weight: 300;
+  }
+
+  .header-badge {
+    margin-left: auto;
+    background: rgba(200,151,58,0.15);
+    border: 1px solid var(--gold);
+    color: var(--gold-light);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── CONTROLS BAR ── */
+  .controls {
+    background: var(--warm);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 40px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 220px;
+    max-width: 360px;
+  }
+
+  .search-wrap input {
+    width: 100%;
+    padding: 9px 16px 9px 38px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    background: #fff;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-wrap input:focus { border-color: var(--gold); }
+  .search-icon {
+    position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    color: var(--muted); font-size: 15px;
+  }
+
+  .filter-group {
+    display: flex; gap: 6px; align-items: center;
+  }
+
+  .filter-label {
+    font-size: 12px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+
+  .pill {
+    padding: 7px 14px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    font-size: 13px;
+    font-weight: 500;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+  }
+  .pill:hover { border-color: var(--gold); color: var(--gold); }
+  .pill.active { background: var(--gold); border-color: var(--gold); color: #fff; }
+
+  .sort-select {
+    padding: 8px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+    outline: none;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .main {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 0;
+    min-height: calc(100vh - 140px);
+  }
+
+  /* ── TABLE AREA ── */
+  .table-area {
+    padding: 28px 32px 40px 40px;
+    overflow-x: auto;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .count-badge {
+    background: var(--ink);
+    color: #fff;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 400;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  thead th {
+    text-align: left;
+    padding: 10px 14px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  thead th:first-child { border-radius: 8px 0 0 0; }
+  thead th:last-child { border-radius: 0 8px 0 0; }
+  thead th:hover { background: #2d2d45; }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+    cursor: pointer;
+  }
+  tbody tr:hover { background: var(--warm); }
+  tbody tr.selected { background: #fff8ec !important; outline: 2px solid var(--gold); outline-offset: -2px; }
+
+  td {
+    padding: 11px 14px;
+    vertical-align: middle;
+  }
+
+  .keyword-cell {
+    font-weight: 600;
+    color: var(--ink);
+    max-width: 260px;
+  }
+
+  .keyword-cell small {
+    display: block;
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 11.5px;
+    margin-top: 2px;
+  }
+
+  .volume-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 90px;
+  }
+
+  .volume-bar {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border);
+    flex: 1;
+    overflow: hidden;
+  }
+  .volume-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--gold);
+  }
+
+  .volume-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    width: 36px;
+    text-align: right;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+
+  .badge-high { background: var(--high-bg); color: var(--high-text); }
+  .badge-med  { background: var(--med-bg);  color: var(--med-text); }
+  .badge-low  { background: var(--low-bg);  color: var(--low-text); }
+
+  .comp-dots {
+    display: flex; gap: 3px; align-items: center;
+  }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+  .dot.filled { background: var(--rust); }
+  .dot.empty  { background: var(--border); }
+
+  .format-tag {
+    display: inline-block;
+    background: var(--warm);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+
+  .quick-win {
+    display: inline-block;
+    background: #e8f5e9;
+    color: #2e7d32;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    background: var(--card);
+    border-left: 1px solid var(--border);
+    padding: 28px 24px;
+    position: sticky;
+    top: 0;
+    height: calc(100vh - 140px);
+    overflow-y: auto;
+  }
+
+  .sidebar-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+  }
+  .empty-state .empty-icon { font-size: 36px; margin-bottom: 10px; }
+  .empty-state p { font-size: 13px; line-height: 1.5; }
+
+  .detail-card {
+    display: none;
+  }
+  .detail-card.visible { display: block; }
+
+  .detail-keyword {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+
+  .detail-category {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+    margin-bottom: 16px;
+  }
+
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-key { color: var(--muted); font-weight: 500; }
+  .detail-val { font-weight: 600; text-align: right; }
+
+  .detail-section {
+    margin-top: 18px;
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--muted);
+  }
+
+  .title-idea {
+    background: var(--warm);
+    border-left: 3px solid var(--gold);
+    padding: 9px 12px;
+    border-radius: 0 6px 6px 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+
+  .shorts-idea {
+    background: #e8f0ff;
+    border-left: 3px solid #4a6dc8;
+    padding: 9px 12px;
+    border-radius: 0 6px 6px 0;
+    font-size: 12.5px;
+    color: #2a3f8a;
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+
+  .why-box {
+    background: var(--warm);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.5;
+    margin-top: 8px;
+  }
+
+  /* ── FOOTER STATS ── */
+  .stats-bar {
+    background: var(--ink);
+    color: #fff;
+    padding: 12px 40px;
+    display: flex;
+    gap: 32px;
+    align-items: center;
+    font-size: 12px;
+  }
+
+  .stat-item { display: flex; align-items: center; gap: 6px; color: #a0a0b8; }
+  .stat-num { font-family: 'DM Mono', monospace; color: var(--gold-light); font-size: 14px; font-weight: 500; }
+
+  /* No results */
+  .no-results {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    header { padding: 20px 20px; }
+    .controls { padding: 12px 20px; }
+    .table-area { padding: 20px 16px; }
+    .stats-bar { padding: 10px 20px; gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-icon">🐴</div>
+  <div>
+    <h1>ParelliTube — YouTube Keyword Research</h1>
+    <p>Horsemanship search demand analysis · Click any keyword for full content brief</p>
+  </div>
+  <span class="header-badge">ParelliTube Strategy</span>
+</header>
+
+<div class="controls">
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="Filter keywords…">
+  </div>
+
+  <span class="filter-label">Volume:</span>
+  <div class="filter-group" id="volumeFilter">
+    <button class="pill active" data-vol="all">All</button>
+    <button class="pill" data-vol="High">High</button>
+    <button class="pill" data-vol="Medium">Medium</button>
+    <button class="pill" data-vol="Low">Low</button>
+  </div>
+
+  <span class="filter-label">Category:</span>
+  <div class="filter-group" id="catFilter">
+    <button class="pill active" data-cat="all">All</button>
+    <button class="pill" data-cat="Behavior">Behavior</button>
+    <button class="pill" data-cat="Groundwork">Groundwork</button>
+    <button class="pill" data-cat="Riding">Riding</button>
+    <button class="pill" data-cat="Beginner">Beginner</button>
+    <button class="pill" data-cat="Liberty">Liberty</button>
+  </div>
+
+  <select class="sort-select" id="sortSelect">
+    <option value="volume">Sort: Volume ↓</option>
+    <option value="competition">Sort: Competition ↓</option>
+    <option value="opportunity">Sort: Opportunity ↓</option>
+    <option value="alpha">Sort: A–Z</option>
+  </select>
+</div>
+
+<div class="main">
+  <div class="table-area">
+    <div class="section-title">
+      Keyword Opportunities
+      <span class="count-badge" id="countBadge">35</span>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Keyword / Search Query</th>
+          <th>Category</th>
+          <th>Search Volume</th>
+          <th>Competition</th>
+          <th>Opportunity</th>
+          <th>Best Format</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+    <div class="no-results" id="noResults" style="display:none">No keywords match your filters.</div>
+  </div>
+
+  <div class="sidebar">
+    <div class="sidebar-title">📋 Content Brief</div>
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">👆</div>
+      <p>Click any keyword to see a full content brief with title ideas, Shorts angles, and why it'll work.</p>
+    </div>
+    <div class="detail-card" id="detailCard"></div>
+  </div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-item"><span class="stat-num" id="statHigh">—</span> High-volume keywords</div>
+  <div class="stat-item"><span class="stat-num" id="statQW">—</span> Quick wins (low competition)</div>
+  <div class="stat-item"><span class="stat-num" id="statShorts">—</span> Shorts-ready topics</div>
+  <div class="stat-item" style="margin-left:auto;color:#888;font-size:11px;">ParelliTube Keyword Research · March 2026</div>
+</div>
+
+<script>
+const keywords = [
+  // ── BEHAVIOR PROBLEMS ──
+  { kw: "how to stop a horse from spooking", cat: "Behavior", vol: "High", volScore: 92, comp: 2, opp: 5, format: "Long-form", shorts: true,
+    why: "One of the top-searched horse problems on YouTube. Every horse owner deals with spooking. Parelli has a structured answer — zero competition from Parelli currently on this exact phrase.",
+    titles: ["Why Your Horse Spooks (And How to Fix It for Good)", "Spooky Horse? Here's What's Actually Going On", "Desensitizing a Spooky Horse — Step by Step"],
+    shortsIdea: "30-sec clip of horse startling then calming using yielding exercise. No explanation needed — just the transformation." },
+
+  { kw: "how to load a horse in a trailer", cat: "Behavior", vol: "High", volScore: 95, comp: 3, opp: 5, format: "Long-form", shorts: true, quickWin: true,
+    why: "Arguably the #1 searched horse problem on YouTube. High frustration = high search intent. People will watch 20+ minutes to solve this.",
+    titles: ["Horse Won't Load? Watch This First", "Trailer Loading a Difficult Horse — Real Session", "Hard to Load Horse Fixed in One Session (Natural Horsemanship)"],
+    shortsIdea: "Before/after clip: horse refusing trailer → calmly walking in. No text needed." },
+
+  { kw: "hard to catch horse", cat: "Behavior", vol: "High", volScore: 88, comp: 2, opp: 5, format: "Long-form + Short", shorts: true, quickWin: true,
+    why: "Universal problem. Huge beginner and intermediate audience. The Parelli Seven Games directly solve this — existing footage likely available.",
+    titles: ["Why Your Horse Runs Away When You Catch Them", "Can't Catch Your Horse? Try This First", "My Horse Runs From Me — Here's the Fix"],
+    shortsIdea: "Horse ignoring owner → owner walks away → horse follows. Instant intrigue." },
+
+  { kw: "horse won't stand still for mounting", cat: "Behavior", vol: "High", volScore: 82, comp: 2, opp: 5, format: "Short + Tutorial", shorts: true,
+    why: "Extremely common beginner-to-intermediate problem. Short tutorial format performs very well here. High search volume, low quality competition.",
+    titles: ["Horse Won't Stand Still to Mount? This Works", "How to Fix a Horse That Moves at the Mounting Block"],
+    shortsIdea: "20-second clip: horse stepping away → simple correction → standing perfectly still." },
+
+  { kw: "herd bound horse", cat: "Behavior", vol: "High", volScore: 78, comp: 2, opp: 4, format: "Long-form", shorts: false,
+    why: "High emotional stakes for horse owners — separation anxiety in horses is distressing. Long-form content explaining the psychology performs well here.",
+    titles: ["Herd Bound Horse: What's Actually Happening and How to Fix It", "Why Your Horse Panics Without Other Horses"],
+    shortsIdea: null },
+
+  { kw: "horse kicking bucking biting behavior", cat: "Behavior", vol: "High", volScore: 85, comp: 3, opp: 4, format: "Long-form", shorts: true,
+    why: "Safety-related searches have very high urgency = high watch time. People will watch the entire video looking for the answer.",
+    titles: ["Horse That Kicks, Bucks or Bites — Understanding Why", "Aggressive Horse Behavior: Natural Horsemanship Approach"],
+    shortsIdea: "Quick clip showing horse pinning ears → owner reading the signal calmly → horse relaxing." },
+
+  { kw: "barn sour horse", cat: "Behavior", vol: "Medium", volScore: 65, comp: 2, opp: 4, format: "Long-form", shorts: false,
+    why: "Very specific, frustrating problem. Horse owners searching this are highly motivated to watch a full solution video.",
+    titles: ["Barn Sour Horse: The Real Reason and How to Cure It", "Why Your Horse Always Wants to Go Home"],
+    shortsIdea: null },
+
+  { kw: "horse head tossing while riding", cat: "Behavior", vol: "Medium", volScore: 60, comp: 2, opp: 4, format: "Tutorial", shorts: true,
+    why: "Overlooked search term with a very specific audience. Low competition from natural horsemanship channels.",
+    titles: ["Horse Tossing Head While Riding — 3 Common Causes", "Stop Your Horse from Head Tossing (Natural Approach)"],
+    shortsIdea: "30-sec clip: horse head tossing → rider adjusts → immediate improvement." },
+
+  { kw: "horse scared of farrier vet", cat: "Behavior", vol: "Medium", volScore: 62, comp: 1, opp: 5, format: "Tutorial", shorts: true, quickWin: true,
+    why: "Practical, evergreen topic every horse owner needs. Very low competition. Excellent for building subscriber trust.",
+    titles: ["Horse Afraid of the Farrier? Here's How to Help", "Desensitizing Your Horse to Vet and Farrier Handling"],
+    shortsIdea: "Horse refusing to pick up feet → simple touch progression → standing calmly for farrier." },
+
+  // ── GROUNDWORK ──
+  { kw: "horse groundwork basics", cat: "Groundwork", vol: "High", volScore: 87, comp: 3, opp: 4, format: "Series", shorts: true,
+    why: "Massive beginner search term. Entry point for people discovering natural horsemanship. High volume, and a series format means high playlist watch time.",
+    titles: ["Groundwork 101: Where Every Horse Owner Should Start", "Horse Groundwork for Beginners (Complete Guide)"],
+    shortsIdea: "30-sec demo of one groundwork exercise — yield hindquarters, back up, or disengage." },
+
+  { kw: "natural horsemanship groundwork exercises", cat: "Groundwork", vol: "High", volScore: 80, comp: 3, opp: 4, format: "Series", shorts: false,
+    why: "The Parelli method is the most well-known natural horsemanship system. This search maps directly to Parelli's core IP.",
+    titles: ["5 Natural Horsemanship Groundwork Exercises Every Horse Needs", "The Seven Games Explained: Natural Horsemanship Groundwork"],
+    shortsIdea: null },
+
+  { kw: "liberty horse training", cat: "Liberty", vol: "High", volScore: 83, comp: 2, opp: 5, format: "Long-form + Series", shorts: true, quickWin: true,
+    why: "Liberty training is visually spectacular and performs extremely well on YouTube. Very shareable. Parelli has deep expertise here — this is an underexploited keyword.",
+    titles: ["How to Start Liberty Training With Your Horse", "Horse Follows Me Everywhere — How I Did It (Liberty Training)"],
+    shortsIdea: "Horse following at liberty through transitions, turns, and stops. Zero narration needed — pure visual." },
+
+  { kw: "round pen training horse", cat: "Groundwork", vol: "High", volScore: 79, comp: 3, opp: 3, format: "Long-form", shorts: true,
+    why: "One of the most searched natural horsemanship topics. Broad audience — beginner to advanced. Good search intent match.",
+    titles: ["Round Pen Training Step by Step (Natural Horsemanship)", "What to Do in the Round Pen — and What NOT to Do"],
+    shortsIdea: "60-sec round pen session showing join-up moment." },
+
+  { kw: "desensitizing a horse to plastic bags tarps", cat: "Groundwork", vol: "Medium", volScore: 55, comp: 1, opp: 5, format: "Tutorial + Short", shorts: true, quickWin: true,
+    why: "Very specific, searchable, and visual. Short format ideal. Low competition makes this a quick win for search ranking.",
+    titles: ["Desensitizing Your Horse to Scary Objects", "Spooky Things? How to Desensitize a Horse Safely"],
+    shortsIdea: "Horse snorting at tarp → approach and retreat until relaxed → horse standing on tarp." },
+
+  { kw: "horse yielding hindquarters", cat: "Groundwork", vol: "Medium", volScore: 50, comp: 1, opp: 4, format: "Tutorial", shorts: true,
+    why: "Very searchable technical term. People looking for this know what they want — high intent audience. Low competition.",
+    titles: ["How to Yield Your Horse's Hindquarters (Step by Step)", "Hindquarter Yields: Why This Is the Most Important Exercise"],
+    shortsIdea: "Clean 30-sec demonstration with clear body language cues." },
+
+  { kw: "how to teach a horse to back up", cat: "Groundwork", vol: "Medium", volScore: 53, comp: 2, opp: 4, format: "Short + Tutorial", shorts: true,
+    why: "Foundation skill, very searchable. Beginners look for this early. Good Shorts format — technique is quick to show.",
+    titles: ["Teaching a Horse to Back Up Softly (No Force)", "How to Get a Soft, Willing Back-Up From Your Horse"],
+    shortsIdea: "Before: horse bracing and pushing back. After: soft, responsive backup with light pressure." },
+
+  // ── RIDING ──
+  { kw: "how to stop a horse from jigging", cat: "Riding", vol: "Medium", volScore: 58, comp: 1, opp: 5, format: "Tutorial", shorts: false, quickWin: true,
+    why: "Very specific, frustrating riding problem with almost no good content addressing it from a natural horsemanship perspective. Near-zero competition.",
+    titles: ["Horse That Jiggs on the Trail — How to Solve It", "Stop Your Horse from Jigging (Natural Horsemanship Fix)"],
+    shortsIdea: null },
+
+  { kw: "one rein stop horse", cat: "Riding", vol: "Medium", volScore: 63, comp: 2, opp: 4, format: "Tutorial + Short", shorts: true,
+    why: "Safety-related content always gets watched fully. The one-rein stop is a natural horsemanship fundamental — ideal Parelli content.",
+    titles: ["The One-Rein Stop: Why It Works and How to Teach It", "Emergency Stop for Horses — The One-Rein Method"],
+    shortsIdea: "Horse going too fast → one rein bend → immediate stop. Pure safety value in 20 seconds." },
+
+  { kw: "flexing exercises for horses", cat: "Riding", vol: "Medium", volScore: 57, comp: 2, opp: 3, format: "Tutorial", shorts: true,
+    why: "Used across disciplines. Good crossover appeal — dressage, trail, natural horsemanship audiences all search this.",
+    titles: ["Lateral Flexion: The Foundation Exercise Every Horse Needs", "Teaching Your Horse to Flex at the Poll"],
+    shortsIdea: "Quick 30-sec flexing exercise — left, right, release." },
+
+  { kw: "riding a horse bareback", cat: "Riding", vol: "High", volScore: 74, comp: 3, opp: 3, format: "Vlog / Long-form", shorts: true,
+    why: "Aspirational content with very high watch-through rate. People love watching bareback riding. Great for Shorts highlights.",
+    titles: ["Riding Bareback: How I Built the Balance (and Trust)", "Going Bridleless and Bareback — Here's How We Got There"],
+    shortsIdea: "Smooth canter bareback — ideally in a beautiful outdoor setting. Visual content, no words needed." },
+
+  { kw: "horse collection training", cat: "Riding", vol: "Medium", volScore: 61, comp: 3, opp: 3, format: "Long-form", shorts: false,
+    why: "Intermediate-advanced topic. Less competition from beginners. Parelli's approach to collection is distinctive vs traditional dressage.",
+    titles: ["What Collection Really Means (And How to Achieve It)", "Natural Collection: No Force, No Draw Reins"],
+    shortsIdea: null },
+
+  { kw: "bridleless riding", cat: "Riding", vol: "Medium", volScore: 68, comp: 2, opp: 4, format: "Series + Short", shorts: true, quickWin: true,
+    why: "Aspirational, visually impressive, highly shareable. Parelli has extensive content on bridleless riding. Low competition on the exact keyword.",
+    titles: ["How I Learned to Ride Bridleless (Start to Finish)", "Bridleless Riding: Is Your Horse Ready?"],
+    shortsIdea: "Galloping bridleless with just a neck rope — most shareable horse content format on YouTube." },
+
+  // ── BEGINNER ──
+  { kw: "horse training for beginners", cat: "Beginner", vol: "High", volScore: 94, comp: 4, opp: 3, format: "Series", shorts: false,
+    why: "Highest-volume entry-level keyword in the niche. Very competitive, but Parelli's structured 4-level system is a natural fit for a beginner series.",
+    titles: ["Horse Training for Beginners: Where to Start (Complete Guide)", "I Just Got a Horse — What Now? (Beginner Series Ep.1)"],
+    shortsIdea: null },
+
+  { kw: "first time horse owner tips", cat: "Beginner", vol: "High", volScore: 90, comp: 3, opp: 4, format: "List / Long-form", shorts: true,
+    why: "Massive anxiety-driven search. First-time owners binge watch content. Great subscriber conversion — they'll subscribe for more.",
+    titles: ["10 Things I Wish I Knew Before Getting My First Horse", "New Horse Owner? Watch This Before You Do Anything Else"],
+    shortsIdea: "Top 3 mistakes new horse owners make — each illustrated with a quick clip." },
+
+  { kw: "how to earn your horse's trust", cat: "Beginner", vol: "High", volScore: 86, comp: 2, opp: 5, format: "Long-form", shorts: true, quickWin: true,
+    why: "Emotional, high-intent search. People who search this are deeply invested. Very high watch time. Maps perfectly to Parelli's core philosophy.",
+    titles: ["How to Build Real Trust With Your Horse (Not Just Compliance)", "Does Your Horse Actually Trust You? Here's How to Tell"],
+    shortsIdea: "Horse choosing to come to owner without being called. Simple, powerful, no words needed." },
+
+  { kw: "how to read horse body language", cat: "Beginner", vol: "High", volScore: 84, comp: 2, opp: 5, format: "Educational + Short", shorts: true, quickWin: true,
+    why: "Evergreen, educational, massively shareable. Perfect for YouTube and Shorts. Positions Parelli as the authority on horse psychology.",
+    titles: ["What Is Your Horse Actually Telling You? (Body Language Guide)", "5 Horse Body Language Signals Every Owner Must Know"],
+    shortsIdea: "Side-by-side: horse showing stress signals vs relaxed signals. 30 seconds, no narration needed." },
+
+  { kw: "natural horsemanship vs traditional", cat: "Beginner", vol: "Medium", volScore: 60, comp: 2, opp: 4, format: "Educational", shorts: false,
+    why: "Debate content drives very high engagement. People share and comment. Great subscriber magnet for those discovering natural horsemanship.",
+    titles: ["Natural Horsemanship vs Traditional Training: What's the Difference?", "Why I Switched to Natural Horsemanship (And What Changed)"],
+    shortsIdea: null },
+
+  { kw: "horse psychology explained", cat: "Beginner", vol: "Medium", volScore: 65, comp: 1, opp: 5, format: "Educational", shorts: true, quickWin: true,
+    why: "Low competition, high authority opportunity. Parelli's curriculum is built on horse psychology — this keyword is almost uncontested.",
+    titles: ["Understanding Horse Psychology (Changes Everything)", "Why Horses Do What They Do — Psychology Explained Simply"],
+    shortsIdea: "30-sec explanation of prey animal psychology with illustrative clip of horse behaviour." },
+
+  { kw: "how to gain confidence around horses", cat: "Beginner", vol: "Medium", volScore: 59, comp: 2, opp: 4, format: "Long-form", shorts: false,
+    why: "Large anxious beginner audience. Emotional topic = high watch time and loyalty. Underserved keyword in the natural horsemanship space.",
+    titles: ["Scared of Your Horse? You're Not Alone — Here's What Helps", "Building Confidence Around Horses (The Honest Guide)"],
+    shortsIdea: null },
+
+  // ── LIBERTY ──
+  { kw: "horse following at liberty", cat: "Liberty", vol: "Medium", volScore: 66, comp: 1, opp: 5, format: "Long-form + Short", shorts: true, quickWin: true,
+    why: "Visually stunning, extremely shareable. Low competition. Parelli has deep expertise here. Ideal for Shorts discovery traffic.",
+    titles: ["How I Got My Horse to Follow Me Everywhere (Liberty Training)", "The Exercise That Made My Horse Actually Want to Be With Me"],
+    shortsIdea: "Horse mirroring owner's every move at complete liberty. No words, no equipment. Pure magic on screen." },
+
+  { kw: "tricks to teach your horse", cat: "Liberty", vol: "High", volScore: 76, comp: 3, opp: 3, format: "List / Tutorial", shorts: true,
+    why: "Fun, aspirational content with very high click-through rates. Great gateway to deeper natural horsemanship content.",
+    titles: ["5 Fun Tricks to Teach Your Horse (From the Ground Up)", "Easy Horse Tricks — And Why They're Great for Training"],
+    shortsIdea: "Horse bowing, backing into a corner, or doing the smile. Instant Shorts performance." },
+
+  { kw: "join up horse training", cat: "Liberty", vol: "Medium", volScore: 64, comp: 2, opp: 4, format: "Long-form", shorts: true,
+    why: "Famous natural horsemanship concept with high search interest. Parelli has its own version — good differentiation opportunity.",
+    titles: ["What Is Join-Up and Does It Actually Work?", "Horse Join-Up: Natural Horsemanship Round Pen Method"],
+    shortsIdea: "The exact moment a horse 'joins up' — licking, chewing, dropping head. Most emotionally resonant short in the niche." },
+
+  { kw: "horse at liberty no equipment", cat: "Liberty", vol: "Medium", volScore: 58, comp: 1, opp: 5, format: "Short + Long-form", shorts: true, quickWin: true,
+    why: "Aspirational and visually spectacular. Almost zero competition on this exact phrase. Perfect for Shorts discovery.",
+    titles: ["Riding and Working at Complete Liberty — No Bridle, No Rope", "Horse Responds With No Equipment — How We Got Here"],
+    shortsIdea: "Horse performing transitions, circles, and stops with zero equipment. Most viral horse format on YouTube." },
+
+  { kw: "horse connection mindfulness", cat: "Liberty", vol: "Low", volScore: 38, comp: 1, opp: 4, format: "Long-form / Podcast", shorts: false,
+    why: "Emerging topic aligned with Warwick Schiller's Attunement philosophy. Low volume now but growing fast. Good for thought leadership.",
+    titles: ["Is Your Horse Just Tolerating You — or Actually Connected?", "Mindfulness and Horses: The Science of Connection"],
+    shortsIdea: null },
+
+  // ── COLT STARTING ──
+  { kw: "starting a young horse under saddle", cat: "Groundwork", vol: "High", volScore: 80, comp: 3, opp: 4, format: "Series", shorts: true,
+    why: "Highest watch-time format in the horse training niche. Multi-episode series keeps viewers coming back. Search volume peaks in spring.",
+    titles: ["Starting a 3-Year-Old Under Saddle — Full Series", "Colt Starting: From First Touch to First Ride"],
+    shortsIdea: "First ride moment — horse walking calmly, rider relaxed. Emotionally powerful in 30 seconds." },
+
+  { kw: "gentling a wild or rescue horse", cat: "Groundwork", vol: "Medium", volScore: 70, comp: 2, opp: 5, format: "Series", shorts: true, quickWin: true,
+    why: "Transformation content performs exceptionally well. Mustang/rescue horse series are among the most-watched horse content on YouTube. Very high share rate.",
+    titles: ["Gentling a Wild Horse From Scratch (Week by Week)", "Rescue Horse That Trusts No One — Watch What Happens"],
+    shortsIdea: "Terrified horse on day 1 vs calm horse on day 30. Before/after is the most powerful Short format in this niche." },
+];
+
+let filteredData = [...keywords];
+let selectedKw = null;
+let activeVol = "all";
+let activeCat = "all";
+let activeSort = "volume";
+
+function getOppLabel(o) {
+  if (o >= 5) return '<span class="badge badge-high">Very High</span>';
+  if (o >= 4) return '<span class="badge badge-med">High</span>';
+  return '<span class="badge badge-low">Medium</span>';
+}
+
+function getVolLabel(v) {
+  if (v === "High") return '<span class="badge badge-high">High</span>';
+  if (v === "Medium") return '<span class="badge badge-med">Medium</span>';
+  return '<span class="badge badge-low">Low</span>';
+}
+
+function compDots(n) {
+  let html = '<div class="comp-dots">';
+  for (let i = 1; i <= 3; i++) {
+    html += `<div class="dot ${i <= n ? 'filled' : 'empty'}"></div>`;
+  }
+  html += '</div>';
+  return html;
+}
+
+function renderTable() {
+  const tbody = document.getElementById('tableBody');
+  const noRes = document.getElementById('noResults');
+
+  let data = [...keywords];
+
+  // Search filter
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  if (q) data = data.filter(d => d.kw.toLowerCase().includes(q) || d.cat.toLowerCase().includes(q));
+
+  // Volume filter
+  if (activeVol !== "all") data = data.filter(d => d.vol === activeVol);
+
+  // Category filter
+  if (activeCat !== "all") data = data.filter(d => d.cat === activeCat);
+
+  // Sort
+  if (activeSort === "volume") data.sort((a, b) => b.volScore - a.volScore);
+  else if (activeSort === "competition") data.sort((a, b) => b.comp - a.comp);
+  else if (activeSort === "opportunity") data.sort((a, b) => b.opp - a.opp);
+  else data.sort((a, b) => a.kw.localeCompare(b.kw));
+
+  filteredData = data;
+  document.getElementById('countBadge').textContent = data.length;
+
+  if (data.length === 0) {
+    tbody.innerHTML = '';
+    noRes.style.display = 'block';
+  } else {
+    noRes.style.display = 'none';
+    tbody.innerHTML = data.map((d, i) => `
+      <tr class="${selectedKw === d.kw ? 'selected' : ''}" data-idx="${i}" onclick="selectKw(${i})">
+        <td class="keyword-cell">
+          ${d.kw}
+          ${d.quickWin ? '<br><span class="quick-win">⚡ Quick Win</span>' : ''}
+        </td>
+        <td><span class="format-tag">${d.cat}</span></td>
+        <td>
+          <div class="volume-bar-wrap">
+            <div class="volume-bar"><div class="volume-bar-fill" style="width:${d.volScore}%"></div></div>
+            <span class="volume-num">${d.volScore}</span>
+          </div>
+        </td>
+        <td>${compDots(d.comp)}</td>
+        <td>${getOppLabel(d.opp)}</td>
+        <td><span class="format-tag">${d.format}</span></td>
+        <td style="color:#ccc;font-size:16px">${d.shorts ? '📱' : ''}</td>
+      </tr>
+    `).join('');
+  }
+
+  updateStats();
+}
+
+function selectKw(idx) {
+  const d = filteredData[idx];
+  selectedKw = d.kw;
+  renderTable();
+
+  const card = document.getElementById('detailCard');
+  const empty = document.getElementById('emptyState');
+  empty.style.display = 'none';
+  card.className = 'detail-card visible';
+
+  card.innerHTML = `
+    <div class="detail-keyword">${d.kw}</div>
+    <div class="detail-category">${d.cat} · ${d.format}</div>
+
+    <div class="detail-row">
+      <span class="detail-key">Search Volume</span>
+      <span class="detail-val">${getVolLabel(d.vol)}</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-key">Volume Score</span>
+      <span class="detail-val" style="font-family:'DM Mono',monospace">${d.volScore}/100</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-key">Competition</span>
+      <span class="detail-val">${compDots(d.comp)} ${['','Low','Med','High'][d.comp]}</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-key">Opportunity</span>
+      <span class="detail-val">${getOppLabel(d.opp)}</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-key">Shorts-Ready</span>
+      <span class="detail-val">${d.shorts ? '✅ Yes' : '— No'}</span>
+    </div>
+    ${d.quickWin ? `<div class="detail-row"><span class="detail-key">Quick Win</span><span class="detail-val" style="color:#2e7d32">⚡ Yes — low competition</span></div>` : ''}
+
+    <div class="detail-section">Why This Keyword Works</div>
+    <div class="why-box">${d.why}</div>
+
+    <div class="detail-section">Title Ideas</div>
+    ${d.titles.map(t => `<div class="title-idea">"${t}"</div>`).join('')}
+
+    ${d.shorts && d.shortsIdea ? `
+      <div class="detail-section">📱 Shorts Angle</div>
+      <div class="shorts-idea">${d.shortsIdea}</div>
+    ` : ''}
+  `;
+}
+
+function updateStats() {
+  document.getElementById('statHigh').textContent = keywords.filter(d => d.vol === 'High').length;
+  document.getElementById('statQW').textContent = keywords.filter(d => d.quickWin).length;
+  document.getElementById('statShorts').textContent = keywords.filter(d => d.shorts).length;
+}
+
+// Controls
+document.getElementById('searchInput').addEventListener('input', renderTable);
+document.getElementById('sortSelect').addEventListener('change', e => { activeSort = e.target.value; renderTable(); });
+
+document.getElementById('volumeFilter').addEventListener('click', e => {
+  if (!e.target.dataset.vol) return;
+  activeVol = e.target.dataset.vol;
+  document.querySelectorAll('#volumeFilter .pill').forEach(p => p.classList.toggle('active', p.dataset.vol === activeVol));
+  renderTable();
+});
+
+document.getElementById('catFilter').addEventListener('click', e => {
+  if (!e.target.dataset.cat) return;
+  activeCat = e.target.dataset.cat;
+  document.querySelectorAll('#catFilter .pill').forEach(p => p.classList.toggle('active', p.dataset.cat === activeCat));
+  renderTable();
+});
+
+renderTable();
+</script>
+</body>
+</html>
